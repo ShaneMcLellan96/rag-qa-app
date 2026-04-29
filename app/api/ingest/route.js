@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
-import { PDFParse } from 'pdf-parse';
+import pdf from 'pdf-parse/lib/pdf-parse.js';
 import { Pinecone } from '@pinecone-database/pinecone';
+
+export const runtime = 'nodejs';
 
 const CHUNK_SIZE = 500;
 const CHUNK_OVERLAP = 50;
@@ -54,9 +56,7 @@ export async function POST(request) {
 
     // Extract text
     console.log('[ingest] Parsing PDF...');
-    const parser = new PDFParse({ data: buffer });
-    const { text } = await parser.getText();
-    await parser.destroy();
+    const { text } = await pdf(buffer);
     console.log(`[ingest] Extracted ${text.length} characters`);
 
     if (!text.trim()) {
